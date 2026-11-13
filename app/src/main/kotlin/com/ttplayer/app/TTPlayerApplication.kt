@@ -1,4 +1,4 @@
-﻿package com.ttplayer.app
+package com.ttplayer.app
 
 import android.app.Application
 import androidx.room.Room

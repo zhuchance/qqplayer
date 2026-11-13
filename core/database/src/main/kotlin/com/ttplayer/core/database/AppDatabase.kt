@@ -1,4 +1,4 @@
-﻿package com.ttplayer.core.database
+package com.ttplayer.core.database
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

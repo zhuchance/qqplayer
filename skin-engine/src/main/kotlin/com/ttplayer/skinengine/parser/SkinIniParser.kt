@@ -1,4 +1,4 @@
-﻿package com.ttplayer.skinengine.parser
+package com.ttplayer.skinengine.parser
 
 class SkinIniParser {
     private val sections = mutableMapOf<String, MutableMap<String, String>>()

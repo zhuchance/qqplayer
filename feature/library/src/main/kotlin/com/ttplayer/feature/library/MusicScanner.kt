@@ -1,4 +1,4 @@
-﻿package com.ttplayer.feature.library
+package com.ttplayer.feature.library
 
 import android.content.Context
 import android.provider.MediaStore

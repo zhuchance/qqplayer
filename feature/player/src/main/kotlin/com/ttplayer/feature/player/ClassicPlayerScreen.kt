@@ -1,4 +1,4 @@
-﻿package com.ttplayer.feature.player
+package com.ttplayer.feature.player
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*

@@ -1,4 +1,4 @@
-﻿package com.ttplayer.core.player
+package com.ttplayer.core.player
 
 import android.content.ComponentName
 import android.content.Context

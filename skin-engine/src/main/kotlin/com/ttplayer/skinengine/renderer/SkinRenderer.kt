@@ -1,4 +1,4 @@
-﻿package com.ttplayer.skinengine.renderer
+package com.ttplayer.skinengine.renderer
 
 import android.graphics.Bitmap
 import com.ttplayer.skinengine.parser.SkinIniParser

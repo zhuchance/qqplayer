@@ -1,4 +1,4 @@
-﻿package com.ttplayer.skinengine
+package com.ttplayer.skinengine
 
 import android.content.Context
 import com.ttplayer.skinengine.parser.SkinIniParser

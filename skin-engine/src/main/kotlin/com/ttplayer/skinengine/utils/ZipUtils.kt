@@ -1,4 +1,4 @@
-﻿package com.ttplayer.skinengine.utils
+package com.ttplayer.skinengine.utils
 
 import java.io.File
 import java.io.FileOutputStream

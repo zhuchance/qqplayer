@@ -1,4 +1,4 @@
-﻿package com.ttplayer.feature.player
+package com.ttplayer.feature.player
 
 import androidx.lifecycle.ViewModel
 import com.ttplayer.core.player.PlaybackManager

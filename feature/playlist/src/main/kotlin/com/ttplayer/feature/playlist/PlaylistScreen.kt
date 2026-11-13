@@ -1,4 +1,4 @@
-﻿package com.ttplayer.feature.playlist
+package com.ttplayer.feature.playlist
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth

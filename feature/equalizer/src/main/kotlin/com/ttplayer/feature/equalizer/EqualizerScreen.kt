@@ -1,4 +1,4 @@
-﻿package com.ttplayer.feature.equalizer
+package com.ttplayer.feature.equalizer
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable

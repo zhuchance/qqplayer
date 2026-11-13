@@ -1,4 +1,4 @@
-﻿package com.ttplayer.skinengine.controls
+package com.ttplayer.skinengine.controls
 
 import android.graphics.Bitmap
 

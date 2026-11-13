@@ -1,4 +1,4 @@
-﻿package com.ttplayer.core.model
+package com.ttplayer.core.model
 
 data class SkinConfig(
     val id: String,

@@ -1,4 +1,4 @@
-﻿[versions]
+[versions]
 agp = "8.2.0"
 kotlin = "1.9.10"
 media3 = "1.2.0"

@@ -1,4 +1,4 @@
-﻿package com.ttplayer.feature.lyrics
+package com.ttplayer.feature.lyrics
 
 class LrcParser {
     fun parse(lrcContent: String): List<String> {

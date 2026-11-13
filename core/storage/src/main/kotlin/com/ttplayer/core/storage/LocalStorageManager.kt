@@ -1,4 +1,4 @@
-﻿package com.ttplayer.core.storage
+package com.ttplayer.core.storage
 
 import android.content.Context
 import android.net.Uri
