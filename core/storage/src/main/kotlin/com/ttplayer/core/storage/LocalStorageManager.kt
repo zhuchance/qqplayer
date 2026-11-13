@@ -48,8 +48,8 @@ object LocalStorageManager {
         
         rootDoc?.listFiles()?.forEach { doc ->
             if (!doc.isDirectory) {
-                val name = doc.name?.lowercase() ?: \"\"
-                if (extensions.any { ext -> name.endsWith(\".\\") }) {
+                val name = doc.name?.lowercase() ?: ""
+                if (extensions.any { ext -> name.endsWith(".$ext") }) {
                     result.add(doc)
                 }
             }

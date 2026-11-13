@@ -5,5 +5,5 @@ import androidx.compose.runtime.Composable
 
 @Composable
 fun SpectrumScreen() {
-    Text(text = \"Spectrum Visualization Placeholder\")
+    Text(text = "Spectrum Visualization Placeholder")
 }

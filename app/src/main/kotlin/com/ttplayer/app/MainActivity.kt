@@ -73,7 +73,7 @@ class MainActivity : ComponentActivity() {
                             onClick = { playlistViewModel.scanMusic() },
                             modifier = Modifier.fillMaxWidth().padding(8.dp)
                         ) {
-                            Text(\"重新扫描本地音乐\")
+                            Text("重新扫描本地音乐")
                         }
                         
                         PlaylistScreen(

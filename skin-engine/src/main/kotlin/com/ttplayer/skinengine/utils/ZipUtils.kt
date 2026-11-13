@@ -14,7 +14,7 @@ object ZipUtils {
                 zip.entries().asSequence().forEach { entry ->
                     val destFile = File(destDir, entry.name)
                     if (!destFile.canonicalPath.startsWith(destDir.canonicalPath)) {
-                        throw SecurityException(\"Zip Path Traversal Vulnerability\")
+                        throw SecurityException("Zip Path Traversal Vulnerability")
                     }
                     if (entry.isDirectory) {
                         destFile.mkdirs()

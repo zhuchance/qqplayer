@@ -5,5 +5,5 @@ import androidx.compose.runtime.Composable
 
 @Composable
 fun EqualizerScreen() {
-    Text(text = \"Equalizer Interface Placeholder\")
+    Text(text = "Equalizer Interface Placeholder")
 }

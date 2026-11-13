@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 class SkinManager(private val context: Context) {
-    private val _currentSkin = MutableStateFlow<String>(\"default\")
+    private val _currentSkin = MutableStateFlow<String>("default")
     val currentSkin: StateFlow<String> = _currentSkin.asStateFlow()
 
     private val textParser = SkinTextParser()
@@ -16,10 +16,10 @@ class SkinManager(private val context: Context) {
 
     fun loadDefaultSkin() {
         // Fallback to loading default skin from assets
-        val content = textParser.readFromAssets(context, \"skins/default/skin.ini\")
+        val content = textParser.readFromAssets(context, "skins/default/skin.ini")
         if (content.isNotEmpty()) {
             iniParser.parse(content)
-            _currentSkin.value = \"default\"
+            _currentSkin.value = "default"
         }
     }
 }

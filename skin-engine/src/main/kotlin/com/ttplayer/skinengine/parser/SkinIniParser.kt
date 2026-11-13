@@ -5,15 +5,15 @@ class SkinIniParser {
 
     fun parse(content: String) {
         sections.clear()
-        var currentSection = \"\"
+        var currentSection = ""
         
         content.lines().forEach { rawLine ->
             val line = rawLine.trim()
-            if (line.isEmpty() || line.startsWith(\";\") || line.startsWith(\"#\")) {
+            if (line.isEmpty() || line.startsWith(";") || line.startsWith("#")) {
                 return@forEach
             }
             
-            if (line.startsWith(\"[\") && line.endsWith(\"]\")) {
+            if (line.startsWith("[") && line.endsWith("]")) {
                 currentSection = line.substring(1, line.length - 1).trim()
                 sections.getOrPut(currentSection) { mutableMapOf() }
             } else {
@@ -29,7 +29,7 @@ class SkinIniParser {
         }
     }
 
-    fun getValue(section: String, key: String, defaultValue: String = \"\"): String {
+    fun getValue(section: String, key: String, defaultValue: String = ""): String {
         return sections[section]?.get(key) ?: defaultValue
     }
 

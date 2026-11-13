@@ -17,7 +17,7 @@ object MusicScanner {
             MediaStore.Audio.Media.ALBUM,
             MediaStore.Audio.Media.DURATION
         )
-        val selection = " != 0"
+        val selection = MediaStore.Audio.Media.IS_MUSIC + " != 0"
         
         context.contentResolver.query(
             MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,

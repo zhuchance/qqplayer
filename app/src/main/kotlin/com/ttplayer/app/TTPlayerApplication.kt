@@ -13,7 +13,7 @@ class TTPlayerApplication : Application() {
         database = Room.databaseBuilder(
             this,
             AppDatabase::class.java,
-            \"ttplayer_db\"
+            "ttplayer_db"
         ).build()
     }
 }

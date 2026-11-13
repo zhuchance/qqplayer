@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.androidLibrary)
     alias(libs.plugins.kotlinAndroid)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -9,6 +10,18 @@ android {
 
     defaultConfig {
         minSdk = 29
+    }
+
+    sourceSets {
+        getByName("main") {
+            kotlin.srcDirs(
+                "src/main/kotlin",
+                "model/src/main/kotlin",
+                "database/src/main/kotlin",
+                "player/src/main/kotlin",
+                "storage/src/main/kotlin"
+            )
+        }
     }
 
     compileOptions {
@@ -26,5 +39,6 @@ dependencies {
     implementation(libs.media3.session)
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
+    ksp(libs.room.compiler)
     implementation("androidx.documentfile:documentfile:1.0.1")
 }

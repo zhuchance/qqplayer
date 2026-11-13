@@ -19,7 +19,7 @@ fun PlaylistScreen(
     LazyColumn(modifier = Modifier.fillMaxWidth()) {
         itemsIndexed(songs) { index, song ->
             Text(
-                text = song.title + \" - \" + song.artist,
+                text = song.title + " - " + song.artist,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable { onSongClick(index) }

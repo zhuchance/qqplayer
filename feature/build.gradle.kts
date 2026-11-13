@@ -11,6 +11,22 @@ android {
         minSdk = 29
     }
 
+    sourceSets {
+        getByName("main") {
+            kotlin.srcDirs(
+                "src/main/kotlin",
+                "player/src/main/kotlin",
+                "playlist/src/main/kotlin",
+                "library/src/main/kotlin",
+                "lyrics/src/main/kotlin",
+                "equalizer/src/main/kotlin",
+                "settings/src/main/kotlin",
+                "skins/src/main/kotlin",
+                "spectrum/src/main/kotlin"
+            )
+        }
+    }
+
     buildFeatures {
         compose = true
     }
@@ -31,6 +47,7 @@ dependencies {
     implementation(project(":skin-engine"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)

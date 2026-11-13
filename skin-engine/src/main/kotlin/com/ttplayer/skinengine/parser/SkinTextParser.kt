@@ -13,10 +13,10 @@ class SkinTextParser {
     // 从 Assets 目录直接以纯文本格式读取
     fun readFromAssets(context: Context, fileName: String): String {
         return try {
-            context.assets.open(fileName).bufferedReader(Charset.forName(\"UTF-8\")).use { it.readText() }
+            context.assets.open(fileName).bufferedReader(Charset.forName("UTF-8")).use { it.readText() }
         } catch (e: Exception) {
             e.printStackTrace()
-            \"\"
+            ""
         }
     }
 
@@ -24,13 +24,13 @@ class SkinTextParser {
     fun readFromFile(file: File): String {
         return try {
             if (file.exists() && file.canRead()) {
-                file.readText(Charset.forName(\"UTF-8\"))
+                file.readText(Charset.forName("UTF-8"))
             } else {
-                \"\"
+                ""
             }
         } catch (e: Exception) {
             e.printStackTrace()
-            \"\"
+            ""
         }
     }
     

@@ -23,17 +23,17 @@ fun ClassicPlayerScreen(viewModel: PlayerViewModel) {
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(text = \"TTPlayer Classic UI\", color = Color.White)
+            Text(text = "TTPlayer Classic UI", color = Color.White)
             Spacer(modifier = Modifier.height(16.dp))
             
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { viewModel.prev() }) { Text(\"Prev\") }
+                Button(onClick = { viewModel.prev() }) { Text("Prev") }
                 Button(onClick = { 
                     if (isPlaying) viewModel.pause() else viewModel.play() 
                 }) { 
-                    Text(if (isPlaying) \"Pause\" else \"Play\") 
+                    Text(if (isPlaying) "Pause" else "Play") 
                 }
-                Button(onClick = { viewModel.next() }) { Text(\"Next\") }
+                Button(onClick = { viewModel.next() }) { Text("Next") }
             }
         }
     }

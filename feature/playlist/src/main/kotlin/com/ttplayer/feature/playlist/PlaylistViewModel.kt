@@ -16,7 +16,7 @@ class PlaylistViewModel(application: Application) : AndroidViewModel(application
 
     fun scanMusic() {
         viewModelScope.launch {
-            val scannedSongs = MusicScanner.scanLocalMusic(getApplication())
+            val scannedSongs = MusicScanner.scanLocalMusic(getApplication<Application>())
             _songs.value = scannedSongs
         }
     }

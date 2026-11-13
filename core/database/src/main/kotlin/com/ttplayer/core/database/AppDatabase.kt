@@ -9,7 +9,7 @@ import androidx.room.Query
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 
-@Entity(tableName = \"songs\")
+@Entity(tableName = "songs")
 data class SongEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val path: String,
@@ -21,7 +21,7 @@ data class SongEntity(
 
 @Dao
 interface SongDao {
-    @Query(\"SELECT * FROM songs\")
+    @Query("SELECT * FROM songs")
     fun getAllSongs(): List<SongEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
