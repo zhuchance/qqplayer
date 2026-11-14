@@ -39,6 +39,7 @@ dependencies {
     implementation(libs.media3.session)
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
+    implementation(libs.kotlinx.coroutines.android)
     ksp(libs.room.compiler)
     implementation("androidx.documentfile:documentfile:1.0.1")
 }
