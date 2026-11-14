@@ -12,18 +12,6 @@ android {
         minSdk = 29
     }
 
-    sourceSets {
-        getByName("main") {
-            kotlin.srcDirs(
-                "src/main/kotlin",
-                "model/src/main/kotlin",
-                "database/src/main/kotlin",
-                "player/src/main/kotlin",
-                "storage/src/main/kotlin"
-            )
-        }
-    }
-
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

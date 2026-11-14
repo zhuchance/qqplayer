@@ -7,3 +7,6 @@
 /captures
 .externalNativeBuild
 .cxx
+*.apk
+*.aab
+/TTPlayer-Debug-APK.zip

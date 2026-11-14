@@ -1,0 +1,50 @@
+{
+  "id": "classic-silver",
+  "name": "Classic Silver",
+  "version": 1,
+  "author": "TTPlayer",
+  "mainWindow": {
+    "width": 360,
+    "height": 220,
+    "background": "background/main.png"
+  },
+  "playlistWindow": {
+    "width": 360,
+    "height": 260,
+    "background": "background/playlist.png"
+  },
+  "controls": {
+    "play": {
+      "image": "buttons/play.png",
+      "x": 150,
+      "y": 150,
+      "width": 32,
+      "height": 32
+    }
+  },
+  "palette": {
+    "windowBackground": "#30363B",
+    "panelBackground": "#DDE3E8",
+    "panelBackgroundEnd": "#AAB2B9",
+    "panelBorderLight": "#FFFFFF",
+    "panelBorderDark": "#4A5158",
+    "titleBarStart": "#F4F7F9",
+    "titleBarEnd": "#858F98",
+    "titleText": "#141A20",
+    "accent": "#1B6FA8",
+    "textPrimary": "#1B232B",
+    "textSecondary": "#4F5C67",
+    "displayBackground": "#0A1A18",
+    "displayText": "#9BD7F5",
+    "displayTextMuted": "#6C9DB5",
+    "listBackground": "#E7EBEE",
+    "listRowAlt": "#D7DDE1",
+    "listSelection": "#C9DDEB",
+    "spectrumLow": "#2BB673",
+    "spectrumMid": "#D9A92F",
+    "spectrumHigh": "#D94A3A",
+    "progressTrack": "#7C858D",
+    "progressFill": "#1B6FA8",
+    "buttonFace": "#C6CDD3"
+  }
+}

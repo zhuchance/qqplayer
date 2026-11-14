@@ -11,22 +11,6 @@ android {
         minSdk = 29
     }
 
-    sourceSets {
-        getByName("main") {
-            kotlin.srcDirs(
-                "src/main/kotlin",
-                "player/src/main/kotlin",
-                "playlist/src/main/kotlin",
-                "library/src/main/kotlin",
-                "lyrics/src/main/kotlin",
-                "equalizer/src/main/kotlin",
-                "settings/src/main/kotlin",
-                "skins/src/main/kotlin",
-                "spectrum/src/main/kotlin"
-            )
-        }
-    }
-
     buildFeatures {
         compose = true
     }
