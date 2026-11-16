@@ -4,6 +4,8 @@ import android.app.Application
 import android.content.ComponentName
 import androidx.room.Room
 import com.ttplayer.core.database.AppDatabase
+import com.ttplayer.core.database.migrations.MIGRATION_1_2
+import com.ttplayer.core.database.migrations.MIGRATION_2_3
 import com.ttplayer.core.player.PlaybackManager
 import com.ttplayer.playbackservice.TTPlaybackService
 
@@ -27,7 +29,9 @@ class TTPlayerApplication : Application() {
             this,
             AppDatabase::class.java,
             "ttplayer_db"
-        ).build()
+        )
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .build()
 
         playbackManager = PlaybackManager(
             this,
