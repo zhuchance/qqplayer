@@ -37,5 +37,8 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    // feature 直接引用 AppDatabase（RoomDatabase 子类），编译期需要 Room API。
+    // 注解处理器（KSP）仍在 core 模块运行，这里不需要再开 ksp。
+    implementation(libs.room.runtime)
     implementation(libs.kotlinx.coroutines.android)
 }
