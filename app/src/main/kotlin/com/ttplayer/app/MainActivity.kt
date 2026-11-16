@@ -64,7 +64,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val playbackManager = (application as TTPlayerApplication).playbackManager
+        val app = application as TTPlayerApplication
+        val playbackManager = app.playbackManager
+        val database = app.database
 
         val playerViewModel = ViewModelProvider(this, object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
@@ -72,7 +74,11 @@ class MainActivity : ComponentActivity() {
                 PlayerViewModel(playbackManager) as T
         })[PlayerViewModel::class.java]
 
-        val playlistViewModel = ViewModelProvider(this)[PlaylistViewModel::class.java]
+        val playlistViewModel = ViewModelProvider(this, object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                PlaylistViewModel(app, database) as T
+        })[PlaylistViewModel::class.java]
 
         setContent {
             MaterialTheme {
@@ -189,7 +195,7 @@ fun TTPlayerMainApp(
                     onPlayStream = { title, streamUrl, fsId ->
                         application.playbackManager.pause()
                         CloudPlaybackBridge.playCloudTrack(cloudPlayer, title, streamUrl)
-                        // 记录到云端曲库：path 唯一索引保证同一首不会重复写入。
+                        // 记录到云端曲库并刷新播放列表：path 唯一索引保证同一首不会重复写入。
                         val cloudSong = SongEntity(
                             path = "baidu://$fsId",
                             title = title.substringBeforeLast('.'),
@@ -199,10 +205,6 @@ fun TTPlayerMainApp(
                             sourceType = "BAIDU",
                             cloudFileId = fsId
                         )
-                        scope.launch(Dispatchers.IO) {
-                            database.songDao().insertSongs(cloudSong)
-                        }
-                        // 让播放列表立即看到这首云端歌曲。
                         playlistViewModel.upsertCloudSong(cloudSong)
                     },
                     modifier = Modifier.fillMaxSize()

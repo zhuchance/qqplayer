@@ -12,7 +12,7 @@ import androidx.room.RoomDatabase
 
 /**
  * path 是一首歌的稳定业务标识（本地为文件路径/contentUri，云端为 baidu://fsId）。
- * 加唯一索引后，同一首歌重复 insert 不会再产生多行，配合 [SongDao.upsertSongs] 的
+ * 加唯一索引后，同一首歌重复 insert 不会再产生多行，配合 [SongDao.insertSongs] 的
  * IGNORE 策略实现“已存在则保留、不存在则新增”。
  */
 @Entity(
