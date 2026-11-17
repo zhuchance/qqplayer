@@ -37,8 +37,9 @@ interface SongDao {
     @Query("SELECT * FROM songs ORDER BY title ASC")
     fun getAllSongs(): List<SongEntity>
 
-    @Query("SELECT * FROM songs WHERE sourceType = :source OR (:includeLocal AND sourceType IS NULL) ORDER BY title ASC")
-    fun getSongsBySource(source: String, includeLocal: Boolean): List<SongEntity>
+    /** 库中持久化的歌曲（主要是网盘歌曲；本地歌曲以 MediaStore 扫描为准）。 */
+    @Query("SELECT * FROM songs WHERE sourceType IS NOT NULL ORDER BY title ASC")
+    fun getAllSongsForCloud(): List<SongEntity>
 
     /**
      * 已存在相同 path 的记录时不替换、不报错，避免每次点播同一首云歌曲都新增一行。

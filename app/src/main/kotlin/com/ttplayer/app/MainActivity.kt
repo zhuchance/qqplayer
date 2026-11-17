@@ -12,23 +12,21 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -49,12 +47,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.ttplayer.core.database.CloudAccountEntity
 import com.ttplayer.core.database.SongEntity
+import com.ttplayer.feature.cloud.BaiduCloudFile
 import com.ttplayer.feature.cloud.BaiduCloudScreen
 import com.ttplayer.feature.player.ClassicPlayerScreen
 import com.ttplayer.feature.player.PlayerViewModel
 import com.ttplayer.feature.playlist.PlaylistScreen
 import com.ttplayer.feature.playlist.PlaylistViewModel
-import com.ttplayer.playbackservice.cloud.CloudPlaybackBridge
+import com.ttplayer.feature.ui.ClassicTextButton
 import com.ttplayer.skinengine.SkinPaletteLoader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -99,25 +98,16 @@ fun TTPlayerMainApp(
     playlistViewModel: PlaylistViewModel
 ) {
     val context = LocalContext.current
-    val application = remember(context) {
-        context.applicationContext as TTPlayerApplication
-    }
+    val application = remember(context) { context.applicationContext as TTPlayerApplication }
     val database = application.database
     val scope = rememberCoroutineScope()
 
-    val cloudPlayer = remember {
-        CloudPlaybackBridge.buildCloudReadyPlayer(context)
-    }
-    DisposableEffect(Unit) {
-        onDispose {
-            cloudPlayer.release()
-        }
-    }
+    val playlistState by playlistViewModel.uiState.collectAsState()
 
     // Android 13+ 需要运行时申请通知权限，否则 MediaSessionService 的前台播放通知无法显示。
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { /* 结果不影响播放本身，用户拒绝时仍可播放，只是没有通知控件。 */ }
+    ) { /* 用户拒绝时仍可播放，只是没有通知控件。 */ }
 
     LaunchedEffect(Unit) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -136,101 +126,58 @@ fun TTPlayerMainApp(
         val account = withContext(Dispatchers.IO) {
             database.cloudAccountDao().getAccount("BAIDU")
         }
-        if (account != null) {
-            savedToken = account.accessToken
+        if (account != null) savedToken = account.accessToken
+    }
+
+    // 主界面内容区：0 = 播放列表，1 = 百度网盘。
+    var panel by remember { mutableIntStateOf(0) }
+
+    val onSaveToken: (String) -> Unit = { newToken ->
+        savedToken = newToken
+        scope.launch(Dispatchers.IO) {
+            database.cloudAccountDao().saveAccount(
+                CloudAccountEntity(provider = "BAIDU", accessToken = newToken)
+            )
         }
     }
 
-    var selectedTab by remember { mutableIntStateOf(0) }
-    LaunchedEffect(selectedTab) {
-        when (selectedTab) {
-            // 进入本地页：暂停云端 ExoPlayer，避免两套播放器同时出声。
-            0 -> cloudPlayer.pause()
-            // 进入网盘页：暂停本地 MediaSession 播放，避免本地音乐继续后台播放。
-            1 -> application.playbackManager.pause()
+    // 网盘选歌：统一缓存到本地并用同一个播放引擎播放，成功后切回列表。
+    val onSelectCloudFile: (String, BaiduCloudFile) -> Unit = { token, file ->
+        scope.launch {
+            runCatching { playlistViewModel.addCloudSong(token, file) }
+                .onSuccess { index ->
+                    val songs = playlistViewModel.uiState.value.songs
+                    playerViewModel.playSongs(songs, index)
+                    panel = 0
+                }
         }
     }
 
-    Scaffold(
-        bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
-                    icon = { Text("🎵") },
-                    label = { Text("千千播放器") }
-                )
-                NavigationBarItem(
-                    selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
-                    icon = { Text("☁️") },
-                    label = { Text("百度网盘") }
-                )
-            }
-        }
-    ) { innerPadding ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            when (selectedTab) {
-                0 -> ClassicTab(
-                    playerViewModel = playerViewModel,
-                    playlistViewModel = playlistViewModel
-                )
-                1 -> BaiduCloudScreen(
-                    initialToken = savedToken,
-                    onSaveToken = { newToken ->
-                        savedToken = newToken
-                        scope.launch(Dispatchers.IO) {
-                            database.cloudAccountDao().saveAccount(
-                                CloudAccountEntity(
-                                    provider = "BAIDU",
-                                    accessToken = newToken
-                                )
-                            )
-                        }
-                    },
-                    onPlayStream = { title, streamUrl, fsId ->
-                        application.playbackManager.pause()
-                        CloudPlaybackBridge.playCloudTrack(cloudPlayer, title, streamUrl)
-                        // 记录到云端曲库并刷新播放列表：path 唯一索引保证同一首不会重复写入。
-                        val cloudSong = SongEntity(
-                            path = "baidu://$fsId",
-                            title = title.substringBeforeLast('.'),
-                            artist = "百度网盘",
-                            album = "云端曲库",
-                            duration = 0L,
-                            sourceType = "BAIDU",
-                            cloudFileId = fsId
-                        )
-                        playlistViewModel.upsertCloudSong(cloudSong)
-                    },
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
-        }
+    CompositionLocalProvider(LocalTextStyle provides TextStyle.Default) {
+        ClassicTab(
+            playerViewModel = playerViewModel,
+            playlistViewModel = playlistViewModel,
+            playlistState = playlistState,
+            panel = panel,
+            onPanelChange = { panel = it },
+            cloudToken = savedToken,
+            onSaveToken = onSaveToken,
+            onSelectCloudFile = onSelectCloudFile
+        )
     }
 }
 
 @Composable
 private fun ClassicTab(
     playerViewModel: PlayerViewModel,
-    playlistViewModel: PlaylistViewModel
+    playlistViewModel: PlaylistViewModel,
+    playlistState: com.ttplayer.feature.playlist.PlaylistUiState,
+    panel: Int,
+    onPanelChange: (Int) -> Unit,
+    cloudToken: String,
+    onSaveToken: (String) -> Unit,
+    onSelectCloudFile: (String, BaiduCloudFile) -> Unit
 ) {
-    val playlistState by playlistViewModel.uiState.collectAsState()
-    val isPlaying by playerViewModel.isPlaying.collectAsState()
-    val currentMediaId by playerViewModel.currentMediaId.collectAsState()
-    val positionMs by playerViewModel.positionMs.collectAsState()
-    val durationMs by playerViewModel.durationMs.collectAsState()
-    val volume by playerViewModel.volume.collectAsState()
-    val playMode by playerViewModel.playMode.collectAsState()
-
-    val currentSong = remember(playlistState.songs, currentMediaId) {
-        playlistState.songs.firstOrNull { it.path == currentMediaId }
-    }
-
     val context = LocalContext.current
     val skinPreferences = remember(context) {
         context.getSharedPreferences("ttplayer_settings", Context.MODE_PRIVATE)
@@ -242,8 +189,17 @@ private fun ClassicTab(
                 ?: SkinPaletteLoader.builtInIds.first()
         )
     }
-    val palette = remember(skinId) {
-        SkinPaletteLoader.load(context, skinId)
+    val palette = remember(skinId) { SkinPaletteLoader.load(context, skinId) }
+
+    val isPlaying by playerViewModel.isPlaying.collectAsState()
+    val currentMediaId by playerViewModel.currentMediaId.collectAsState()
+    val positionMs by playerViewModel.positionMs.collectAsState()
+    val durationMs by playerViewModel.durationMs.collectAsState()
+    val volume by playerViewModel.volume.collectAsState()
+    val playMode by playerViewModel.playMode.collectAsState()
+
+    val currentSong = remember(playlistState.songs, currentMediaId) {
+        playlistState.songs.firstOrNull { it.path == currentMediaId }
     }
 
     val audioPermission = remember { requiredAudioPermission() }
@@ -253,27 +209,17 @@ private fun ClassicTab(
                 PackageManager.PERMISSION_GRANTED
         )
     }
-
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         hasAudioPermission = granted
-        if (granted) {
-            playlistViewModel.scanMusic()
-        } else {
-            playlistViewModel.onPermissionDenied()
-        }
+        if (granted) playlistViewModel.scanMusic() else playlistViewModel.onPermissionDenied()
     }
-
     val requestScan: () -> Unit = {
-        if (hasAudioPermission) {
-            playlistViewModel.scanMusic()
-        } else {
-            permissionLauncher.launch(audioPermission)
-        }
+        if (hasAudioPermission) playlistViewModel.scanMusic()
+        else permissionLauncher.launch(audioPermission)
     }
 
-    // 首次进入且还没有扫描结果时才自动扫描，切换标签页不会重复触发。
     LaunchedEffect(Unit) {
         if (playlistState.songs.isEmpty() &&
             !playlistState.isLoading &&
@@ -283,46 +229,65 @@ private fun ClassicTab(
         }
     }
 
-    CompositionLocalProvider(LocalTextStyle provides TextStyle.Default) {
-        Box(
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(palette.windowBackground))
+            .padding(8.dp),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        Column(
             modifier = Modifier
-                .fillMaxSize()
-                .background(Color(palette.windowBackground))
-                .padding(8.dp),
-            contentAlignment = Alignment.TopCenter
+                .widthIn(max = 480.dp)
+                .fillMaxHeight()
+                .fillMaxWidth()
         ) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 480.dp)
-                    .fillMaxHeight()
-                    .fillMaxWidth()
-            ) {
-                ClassicPlayerScreen(
+            ClassicPlayerScreen(
+                palette = palette,
+                isPlaying = isPlaying,
+                currentSong = currentSong,
+                positionMs = positionMs,
+                durationMs = durationMs,
+                volume = volume,
+                playMode = playMode,
+                onPlayPause = { playerViewModel.togglePlayPause() },
+                onPrevious = { playerViewModel.previous() },
+                onNext = { playerViewModel.next() },
+                onStop = { playerViewModel.stop() },
+                onSeek = { playerViewModel.seekTo(it) },
+                onVolumeChange = { playerViewModel.setVolume(it) },
+                onCyclePlayMode = { playerViewModel.cyclePlayMode() },
+                onScan = requestScan,
+                onNextSkin = {
+                    val next = SkinPaletteLoader.nextId(skinId)
+                    skinId = next
+                    skinPreferences.edit().putString("skin_id", next).apply()
+                }
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
+                ClassicTextButton(
+                    text = if (panel == 0) "▸播放列表" else "播放列表",
                     palette = palette,
-                    isPlaying = isPlaying,
-                    currentSong = currentSong,
-                    positionMs = positionMs,
-                    durationMs = durationMs,
-                    volume = volume,
-                    playMode = playMode,
-                    onPlayPause = { playerViewModel.togglePlayPause() },
-                    onPrevious = { playerViewModel.previous() },
-                    onNext = { playerViewModel.next() },
-                    onStop = { playerViewModel.stop() },
-                    onSeek = { playerViewModel.seekTo(it) },
-                    onVolumeChange = { playerViewModel.setVolume(it) },
-                    onCyclePlayMode = { playerViewModel.cyclePlayMode() },
-                    onScan = requestScan,
-                    onNextSkin = {
-                        val next = SkinPaletteLoader.nextId(skinId)
-                        skinId = next
-                        skinPreferences.edit().putString("skin_id", next).apply()
-                    }
+                    onClick = { onPanelChange(0) },
+                    modifier = Modifier.width(76.dp),
+                    fontSize = 9.sp
                 )
+                ClassicTextButton(
+                    text = if (panel == 1) "▸百度网盘" else "百度网盘",
+                    palette = palette,
+                    onClick = { onPanelChange(1) },
+                    modifier = Modifier.width(76.dp),
+                    fontSize = 9.sp
+                )
+            }
 
-                Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
-                PlaylistScreen(
+            when (panel) {
+                0 -> PlaylistScreen(
                     palette = palette,
                     songs = playlistState.songs,
                     currentSongPath = currentSong?.path,
@@ -331,8 +296,19 @@ private fun ClassicTab(
                     onSongClick = { index ->
                         playerViewModel.playSongs(playlistState.songs, index)
                     },
+                    onDeleteSong = { song -> playlistViewModel.deleteSong(song) },
                     onRetry = requestScan,
                     onScan = requestScan,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                )
+                1 -> BaiduCloudScreen(
+                    palette = palette,
+                    initialToken = cloudToken,
+                    cachingName = playlistState.cachingName,
+                    onSaveToken = onSaveToken,
+                    onSelectFile = onSelectCloudFile,
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f)

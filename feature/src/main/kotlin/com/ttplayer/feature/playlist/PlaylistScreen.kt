@@ -47,6 +47,7 @@ fun PlaylistScreen(
     isLoading: Boolean,
     errorMessage: String?,
     onSongClick: (Int) -> Unit,
+    onDeleteSong: (SongEntity) -> Unit,
     onRetry: () -> Unit,
     onScan: () -> Unit,
     modifier: Modifier = Modifier
@@ -63,7 +64,7 @@ fun PlaylistScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "本地音乐",
+                text = "音乐库（本地 + 网盘）",
                 color = palette.textSecondary.toSkinColor(),
                 fontSize = 9.sp,
                 maxLines = 1,
@@ -160,7 +161,8 @@ fun PlaylistScreen(
                     palette = palette,
                     songs = songs,
                     currentSongPath = currentSongPath,
-                    onSongClick = onSongClick
+                    onSongClick = onSongClick,
+                    onDeleteSong = onDeleteSong
                 )
             }
         }
@@ -172,10 +174,11 @@ private fun SongList(
     palette: SkinPalette,
     songs: List<SongEntity>,
     currentSongPath: String?,
-    onSongClick: (Int) -> Unit
+    onSongClick: (Int) -> Unit,
+    onDeleteSong: (SongEntity) -> Unit
 ) {
     LazyColumn(modifier = Modifier.fillMaxSize()) {
-        itemsIndexed(songs, key = { _, song -> song.path }) { index, song ->
+        itemsIndexed(songs, key = { _, song -> "${song.sourceType}:${song.path}" }) { index, song ->
             val isCurrent = song.path == currentSongPath
             val background = when {
                 isCurrent -> palette.listSelection.toSkinColor()
@@ -210,7 +213,7 @@ private fun SongList(
                     modifier = Modifier.width(24.dp)
                 )
                 Text(
-                    text = song.title,
+                    text = if (song.sourceType == "BAIDU") "☁ ${song.title}" else song.title,
                     color = titleColor,
                     fontSize = 11.sp,
                     maxLines = 1,
@@ -234,8 +237,20 @@ private fun SongList(
                     fontFamily = lcdFontFamily,
                     maxLines = 1,
                     textAlign = TextAlign.End,
-                    modifier = Modifier.width(38.dp)
+                    modifier = Modifier.width(34.dp)
                 )
+                if (song.sourceType == "BAIDU") {
+                    Spacer(modifier = Modifier.width(2.dp))
+                    Text(
+                        text = "✕",
+                        color = palette.accent.toSkinColor(),
+                        fontSize = 10.sp,
+                        maxLines = 1,
+                        modifier = Modifier
+                            .width(16.dp)
+                            .clickable { onDeleteSong(song) }
+                    )
+                }
             }
         }
     }
