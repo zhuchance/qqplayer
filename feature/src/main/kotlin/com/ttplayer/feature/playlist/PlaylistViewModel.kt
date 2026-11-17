@@ -68,12 +68,19 @@ class PlaylistViewModel(
         _uiState.update { it.copy(cachingName = file.name, errorMessage = null) }
         try {
             val localPath = CloudSongCache.ensureCached(getApplication(), token, file, onProgress)
+            val durationMs = runCatching {
+                android.media.MediaMetadataRetriever().use { mmr ->
+                    mmr.setDataSource(localPath)
+                    mmr.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)
+                        ?.toLong() ?: 0L
+                }
+            }.getOrDefault(0L)
             val song = SongEntity(
                 path = localPath,
                 title = file.name.substringBeforeLast('.'),
                 artist = "百度网盘",
                 album = "云端曲库",
-                duration = 0L,
+                duration = durationMs,
                 sourceType = "BAIDU",
                 cloudFileId = file.fsId
             )

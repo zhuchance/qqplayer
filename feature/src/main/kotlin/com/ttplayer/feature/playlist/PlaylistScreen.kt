@@ -50,6 +50,7 @@ fun PlaylistScreen(
     onDeleteSong: (SongEntity) -> Unit,
     onRetry: () -> Unit,
     onScan: () -> Unit,
+    onAddFromCloud: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     ClassicWindow(
@@ -70,6 +71,14 @@ fun PlaylistScreen(
                 maxLines = 1,
                 modifier = Modifier.weight(1f)
             )
+            ClassicTextButton(
+                text = "☁ 添加",
+                palette = palette,
+                onClick = onAddFromCloud,
+                modifier = Modifier.width(44.dp),
+                fontSize = 9.sp
+            )
+            Spacer(modifier = Modifier.width(4.dp))
             ClassicTextButton(
                 text = "重新扫描",
                 palette = palette,

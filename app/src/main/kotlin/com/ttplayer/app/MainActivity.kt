@@ -12,14 +12,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -30,7 +28,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -46,14 +43,12 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.ttplayer.core.database.CloudAccountEntity
-import com.ttplayer.core.database.SongEntity
 import com.ttplayer.feature.cloud.BaiduCloudFile
-import com.ttplayer.feature.cloud.BaiduCloudScreen
+import com.ttplayer.feature.cloud.BaiduCloudPicker
 import com.ttplayer.feature.player.ClassicPlayerScreen
 import com.ttplayer.feature.player.PlayerViewModel
 import com.ttplayer.feature.playlist.PlaylistScreen
 import com.ttplayer.feature.playlist.PlaylistViewModel
-import com.ttplayer.feature.ui.ClassicTextButton
 import com.ttplayer.skinengine.SkinPaletteLoader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -129,9 +124,6 @@ fun TTPlayerMainApp(
         if (account != null) savedToken = account.accessToken
     }
 
-    // 主界面内容区：0 = 播放列表，1 = 百度网盘。
-    var panel by remember { mutableIntStateOf(0) }
-
     val onSaveToken: (String) -> Unit = { newToken ->
         savedToken = newToken
         scope.launch(Dispatchers.IO) {
@@ -141,14 +133,13 @@ fun TTPlayerMainApp(
         }
     }
 
-    // 网盘选歌：统一缓存到本地并用同一个播放引擎播放，成功后切回列表。
+    // 网盘选歌：统一缓存到本地并用同一个播放引擎播放。
     val onSelectCloudFile: (String, BaiduCloudFile) -> Unit = { token, file ->
         scope.launch {
             runCatching { playlistViewModel.addCloudSong(token, file) }
                 .onSuccess { index ->
                     val songs = playlistViewModel.uiState.value.songs
                     playerViewModel.playSongs(songs, index)
-                    panel = 0
                 }
         }
     }
@@ -158,8 +149,6 @@ fun TTPlayerMainApp(
             playerViewModel = playerViewModel,
             playlistViewModel = playlistViewModel,
             playlistState = playlistState,
-            panel = panel,
-            onPanelChange = { panel = it },
             cloudToken = savedToken,
             onSaveToken = onSaveToken,
             onSelectCloudFile = onSelectCloudFile
@@ -172,8 +161,6 @@ private fun ClassicTab(
     playerViewModel: PlayerViewModel,
     playlistViewModel: PlaylistViewModel,
     playlistState: com.ttplayer.feature.playlist.PlaylistUiState,
-    panel: Int,
-    onPanelChange: (Int) -> Unit,
     cloudToken: String,
     onSaveToken: (String) -> Unit,
     onSelectCloudFile: (String, BaiduCloudFile) -> Unit
@@ -229,6 +216,20 @@ private fun ClassicTab(
         }
     }
 
+    // 控制网盘选歌弹层的显示
+    var showCloudPicker by remember { androidx.compose.runtime.mutableStateOf(false) }
+
+    if (showCloudPicker) {
+        com.ttplayer.feature.cloud.BaiduCloudPicker(
+            palette = palette,
+            initialToken = cloudToken,
+            cachingName = playlistState.cachingName,
+            onSaveToken = onSaveToken,
+            onSelectFile = onSelectCloudFile,
+            onDismiss = { showCloudPicker = false }
+        )
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -267,53 +268,23 @@ private fun ClassicTab(
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
-                ClassicTextButton(
-                    text = if (panel == 0) "▸播放列表" else "播放列表",
-                    palette = palette,
-                    onClick = { onPanelChange(0) },
-                    modifier = Modifier.width(76.dp),
-                    fontSize = 9.sp
-                )
-                ClassicTextButton(
-                    text = if (panel == 1) "▸百度网盘" else "百度网盘",
-                    palette = palette,
-                    onClick = { onPanelChange(1) },
-                    modifier = Modifier.width(76.dp),
-                    fontSize = 9.sp
-                )
-            }
-
-            Spacer(modifier = Modifier.height(6.dp))
-
-            when (panel) {
-                0 -> PlaylistScreen(
-                    palette = palette,
-                    songs = playlistState.songs,
-                    currentSongPath = currentSong?.path,
-                    isLoading = playlistState.isLoading,
-                    errorMessage = playlistState.errorMessage,
-                    onSongClick = { index ->
-                        playerViewModel.playSongs(playlistState.songs, index)
-                    },
-                    onDeleteSong = { song -> playlistViewModel.deleteSong(song) },
-                    onRetry = requestScan,
-                    onScan = requestScan,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                )
-                1 -> BaiduCloudScreen(
-                    palette = palette,
-                    initialToken = cloudToken,
-                    cachingName = playlistState.cachingName,
-                    onSaveToken = onSaveToken,
-                    onSelectFile = onSelectCloudFile,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                )
-            }
+            PlaylistScreen(
+                palette = palette,
+                songs = playlistState.songs,
+                currentSongPath = currentSong?.path,
+                isLoading = playlistState.isLoading,
+                errorMessage = playlistState.errorMessage,
+                onSongClick = { index ->
+                    playerViewModel.playSongs(playlistState.songs, index)
+                },
+                onDeleteSong = { song -> playlistViewModel.deleteSong(song) },
+                onRetry = requestScan,
+                onScan = requestScan,
+                onAddFromCloud = { showCloudPicker = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            )
         }
     }
 }

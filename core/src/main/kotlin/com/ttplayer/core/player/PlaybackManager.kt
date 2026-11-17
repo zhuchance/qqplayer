@@ -224,7 +224,7 @@ class PlaybackManager(
         val mediaItems = songs.map { song ->
             MediaItem.Builder()
                 .setMediaId(song.path)
-                .setUri(song.path)
+                .setUri(if (song.path.startsWith("/")) "file://${song.path}" else song.path)
                 .setMediaMetadata(
                     MediaMetadata.Builder()
                         .setTitle(song.title)

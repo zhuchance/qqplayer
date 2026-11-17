@@ -2,6 +2,9 @@ package com.ttplayer.feature.cloud
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -295,5 +298,88 @@ private fun formatSize(bytes: Long): String {
         "%.1f MB".format(megabytes)
     } else {
         "%.0f KB".format(bytes / 1024.0)
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// BaiduCloudPicker：在播放列表界面内嵌弹层，选歌后不需要切换 panel。
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * 以 Dialog 形式弹出的百度网盘文件选择器。
+ * 供 PlaylistScreen 顶部"☁ 添加"按钮调用，不影响原有 BaiduCloudScreen 全屏版。
+ */
+@Composable
+fun BaiduCloudPicker(
+    palette: SkinPalette,
+    initialToken: String,
+    cachingName: String? = null,
+    onSaveToken: (String) -> Unit,
+    onSelectFile: (token: String, file: BaiduCloudFile) -> Unit,
+    onDismiss: () -> Unit
+) {
+    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
+        androidx.compose.foundation.layout.Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.85f)
+                .background(
+                    palette.windowBackground.toSkinColor(),
+                    androidx.compose.foundation.shape.RoundedCornerShape(4.dp)
+                )
+                .border(
+                    1.dp,
+                    palette.panelBorderDark.toSkinColor(),
+                    androidx.compose.foundation.shape.RoundedCornerShape(4.dp)
+                )
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(8.dp)
+            ) {
+                // 标题栏
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(28.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "☁ 百度网盘 · 选择歌曲",
+                        color = palette.textPrimary.toSkinColor(),
+                        fontSize = 11.sp,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    ClassicTextButton(
+                        text = "✕ 关闭",
+                        palette = palette,
+                        onClick = onDismiss,
+                        modifier = Modifier.width(52.dp),
+                        fontSize = 9.sp
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                // 复用 BaiduCloudScreen 的完整内容（不含外层 ClassicWindow）
+                BaiduCloudScreen(
+                    palette = palette,
+                    initialToken = initialToken,
+                    cachingName = cachingName,
+                    onSaveToken = onSaveToken,
+                    onSelectFile = { token, file ->
+                        onSelectFile(token, file)
+                        onDismiss()
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                )
+            }
+        }
     }
 }
